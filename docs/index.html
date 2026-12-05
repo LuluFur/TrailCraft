@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TrailCraft</title>
+<meta name="description" content="Craft your very own trail inside an easy-to-use map editor for Trailmakers, Shape terrain, draw roads, place objects, and easily export into a mod!">
+<link rel="icon" href="assets/trailcraft-logo-full-text.png">
+<meta name="theme-color" content="#f8bb46">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TrailCraft">
+<meta property="og:title" content="TrailCraft">
+<meta property="og:description" content="Craft your very own trail inside an easy-to-use map editor for Trailmakers, Shape terrain, draw roads, place objects, and easily export into a mod!">
+<meta property="og:url" content="https://lulufur.github.io/TrailCraft/">
+<meta property="og:image" content="https://lulufur.github.io/TrailCraft/assets/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The TrailCraft logo on a dark dotted background">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face { font-family: "Lato"; font-weight: 400; src: url("fonts/Lato-Regular.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Lato"; font-weight: 700; src: url("fonts/Lato-Bold.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Adwaita Mono"; src: url("fonts/AdwaitaMono-Regular.ttf") format("truetype"); font-display: swap; }
+
+:root {
+  --screen: #080a10;
+  --g7: #7d828b;
+  --g8: #a3a8b0;
+  --g9: #c9cdd3;
+  --g10: #eef0f3;
+  --gold: #f8bb46;
+  --gold-light: #ffd27a;
+  --gold-dark: #b9812a;
+  --ink: #1c1405;
+  --focus: #5aa9e6;
+  --discord: #5865f2;
+  --discord-light: #7983f5;
+  --discord-dark: #4752c4;
+  --u: min(1vw, 1.78vh);
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+html, body { height: 100%; overflow: hidden; }
+
+body {
+  background: var(--screen);
+  color: var(--g10);
+  font-family: "Lato", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+canvas#dots { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+
+main {
+  position: relative;
+  height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px 64px;
+}
+
+.stack { display: flex; flex-direction: column; align-items: center; text-align: center; }
+
+.logo { width: min(88vw, max(320px, calc(var(--u) * 52))); height: auto; display: block; }
+
+.lead {
+  margin-top: calc(var(--u) * 1.8);
+  max-width: 34em;
+  color: var(--g9);
+  font-size: max(15px, calc(var(--u) * 1.15));
+  line-height: 1.5;
+}
+
+.ring { position: relative; display: inline-block; margin-top: max(24px, calc(var(--u) * 2.4)); }
+.ring::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  background: var(--focus);
+  clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px),
+                     calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px), 0 12px);
+  opacity: 0;
+}
+.ring:focus-within::before { opacity: 1; }
+.ring:has(a:focus:not(:focus-visible))::before { opacity: 0; }
+
+.download {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--u) * 0.25);
+  padding: max(14px, calc(var(--u) * 1)) max(32px, calc(var(--u) * 2.6)) max(12px, calc(var(--u) * 0.9));
+  background: var(--gold);
+  color: var(--ink);
+  text-decoration: none;
+  clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px),
+                     calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px);
+  box-shadow: inset 0 2px 0 var(--gold-light), inset 0 -2px 0 var(--gold-dark);
+  outline: none;
+}
+.download:hover { background: var(--gold-light); }
+.download:active { box-shadow: inset 0 2px 0 var(--gold-dark), inset 0 -2px 0 var(--gold-light); }
+
+.download .name { font-weight: 700; font-size: max(18px, calc(var(--u) * 1.3)); letter-spacing: 0.01em; }
+.download .file { font-family: "Adwaita Mono", ui-monospace, monospace; font-size: max(12px, calc(var(--u) * 0.8)); opacity: 0.78; }
+
+.meta { margin-top: max(12px, calc(var(--u) * 0.9)); color: var(--g8); font-size: max(13px, calc(var(--u) * 0.85)); }
+
+
+.discord {
+  display: inline-block;
+  margin-top: max(18px, calc(var(--u) * 1.6));
+  padding: max(8px, calc(var(--u) * 0.55)) max(20px, calc(var(--u) * 1.5));
+  background: var(--discord);
+  color: #fff;
+  font-weight: 700;
+  font-size: max(14px, calc(var(--u) * 0.9));
+  text-decoration: none;
+  clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px),
+                     calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px);
+  box-shadow: inset 0 2px 0 var(--discord-light), inset 0 -2px 0 var(--discord-dark);
+}
+.discord:hover { background: var(--discord-light); }
+.discord:active { box-shadow: inset 0 2px 0 var(--discord-dark), inset 0 -2px 0 var(--discord-light); }
+.discord:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+
+@media (max-height: 560px) {
+  .lead { margin-top: 16px; }
+  .ring { margin-top: 22px; }
+}
+</style>
+</head>
+<body>
+<canvas id="dots" aria-hidden="true"></canvas>
+
+<main>
+  <div class="stack">
+    <img class="logo" src="assets/trailcraft-logo-full-text.png" alt="TrailCraft" width="1662" height="324">
+    <p class="lead">Craft your very own trail inside an easy-to-use map editor for Trailmakers, Shape terrain, draw roads, place objects, and easily export into a mod!</p>
+    <span class="ring">
+      <a class="download" href="https://github.com/LuluFur/TrailCraft/releases/download/TrailCraft-PlaytestV0.3.0/TrailCraft-PlaytestV0.3.0.zip">
+        <span class="name">Download TrailCraft v0.3.0</span>
+        <span class="file">TrailCraft-PlaytestV0.3.0.zip</span>
+      </a>
+    </span>
+    <p class="meta">Windows &middot; 13.9 MB &middot; Playtest</p>
+    <a class="discord" href="https://discord.gg/RV7Vts4jdC">Join the Discord</a>
+  </div>
+</main>
+
+
+<script>
+(() => {
+  const canvas = document.getElementById("dots");
+  const ctx = canvas.getContext("2d");
+  const GAP = 34;
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let w = 0, h = 0;
+
+  function resize() {
+    const dpr = window.devicePixelRatio || 1;
+    w = window.innerWidth;
+    h = window.innerHeight;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function draw(t) {
+    ctx.clearRect(0, 0, w, h);
+    const sx = (t * 6) % GAP;
+    const sy = (t * 3) % GAP;
+    const band = ((t / 14) % 1) * 1.6 - 0.3;
+    const diag = w + h;
+    const cols = Math.floor(w / GAP) + 2;
+    const rows = Math.floor(h / GAP) + 2;
+    for (let row = -1; row < rows; row++) {
+      for (let col = -1; col < cols; col++) {
+        const x = col * GAP + sx;
+        const y = row * GAP + sy;
+        const along = (x + y) / diag;
+        const glow = Math.max(0, 1 - Math.abs((along - band) / 0.18));
+        const alpha = (24 + 28 * glow * glow) / 255;
+        ctx.fillStyle = `rgba(255,255,255,${alpha})`;
+        ctx.beginPath();
+        ctx.arc(x, y, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
+  const start = performance.now();
+  function frame(now) {
+    draw((now - start) / 1000);
+    if (!still.matches) requestAnimationFrame(frame);
+  }
+
+  resize();
+  window.addEventListener("resize", () => { resize(); if (still.matches) draw(0); });
+  still.matches ? draw(0) : requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
