@@ -145,7 +145,7 @@ main {
         <span class="file">TrailCraft-PlaytestV0.3.0.zip</span>
       </a>
     </span>
-    <p class="meta">Windows &middot; 13.9 MB &middot; Playtest</p>
+    <p class="meta">Windows &middot; 13.9 MB &middot; Playtest<span id="downloads" hidden> &middot; <span id="download-count"></span> downloads</span></p>
     <a class="discord" href="https://discord.gg/RV7Vts4jdC">Join the Discord</a>
   </div>
 </main>
@@ -201,6 +201,18 @@ main {
   window.addEventListener("resize", () => { resize(); if (still.matches) draw(0); });
   still.matches ? draw(0) : requestAnimationFrame(frame);
 })();
+</script>
+<script>
+fetch("https://api.github.com/repos/LuluFur/TrailCraft/releases")
+  .then((response) => response.ok ? response.json() : Promise.reject())
+  .then((releases) => {
+    const total = releases
+      .flatMap((release) => release.assets)
+      .reduce((sum, asset) => sum + asset.download_count, 0);
+    document.getElementById("download-count").textContent = total.toLocaleString("en");
+    document.getElementById("downloads").hidden = false;
+  })
+  .catch(() => {});
 </script>
 </body>
 </html>
