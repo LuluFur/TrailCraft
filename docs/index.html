@@ -140,12 +140,12 @@ main {
     <img class="logo" src="assets/trailcraft-logo-full-text.png" alt="TrailCraft" width="1662" height="324">
     <p class="lead">Craft your very own trail inside an easy-to-use map editor for Trailmakers, Shape terrain, draw roads, place objects, and easily export into a mod!</p>
     <span class="ring">
-      <a class="download" href="https://github.com/LuluFur/TrailCraft/releases/download/TrailCraft-PlaytestV0.3.0/TrailCraft-PlaytestV0.3.0.zip">
-        <span class="name">Download TrailCraft v0.3.0</span>
-        <span class="file">TrailCraft-PlaytestV0.3.0.zip</span>
+      <a class="download" href="https://github.com/LuluFur/TrailCraft/releases/download/TrailCraft-PlaytestV0.3.1/TrailCraft-PlaytestV0.3.1.zip">
+        <span class="name">Download TrailCraft v0.3.1</span>
+        <span class="file">TrailCraft-PlaytestV0.3.1.zip</span>
       </a>
     </span>
-    <p class="meta">Windows &middot; 13.9 MB &middot; Playtest<span id="downloads" hidden> &middot; <span id="download-count"></span> downloads</span></p>
+    <p class="meta">Windows &middot; <span id="size">13.9 MB</span> &middot; Playtest<span id="downloads" hidden> &middot; <span id="download-count"></span> downloads</span></p>
     <a class="discord" href="https://discord.gg/RV7Vts4jdC">Join the Discord</a>
   </div>
 </main>
@@ -203,7 +203,28 @@ main {
 })();
 </script>
 <script>
-fetch("https://api.github.com/repos/LuluFur/TrailCraft/releases")
+const releasesUrl = "https://api.github.com/repos/LuluFur/TrailCraft/releases";
+
+// Keep the direct download above usable if GitHub is unavailable or rate-limited.
+fetch(releasesUrl + "/latest")
+  .then((response) => response.ok ? response.json() : Promise.reject())
+  .then((release) => {
+    const version = /^TrailCraft-PlaytestV(\d+\.\d+\.\d+)$/.exec(release.tag_name);
+    if (!version || release.draft || release.prerelease) return;
+    const zip = release.assets.find((asset) => asset.name === release.tag_name + ".zip");
+    if (!zip || zip.state !== "uploaded" || !Number.isSafeInteger(zip.size) || zip.size <= 0) return;
+    const url = "https://github.com/LuluFur/TrailCraft/releases/download/" + release.tag_name + "/" + zip.name;
+    if (zip.browser_download_url !== url) return;
+
+    const button = document.querySelector(".download");
+    button.href = url;
+    button.querySelector(".name").textContent = "Download TrailCraft v" + version[1];
+    button.querySelector(".file").textContent = zip.name;
+    document.getElementById("size").textContent = (zip.size / 1048576).toFixed(1) + " MB";
+  })
+  .catch(() => {});
+
+fetch(releasesUrl)
   .then((response) => response.ok ? response.json() : Promise.reject())
   .then((releases) => {
     const total = releases

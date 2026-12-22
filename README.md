@@ -17,7 +17,7 @@ TrailCraft is in playtesting. This means we are still testing it with players. I
 > [Read the playtest licence](LICENSE)
 
 <p align="center">
-  <a href="https://lulufur.github.io/TrailCraft/"><strong>⬇ Download TrailCraft v0.3.0 (Windows)</strong></a>
+  <a href="https://lulufur.github.io/TrailCraft/"><strong>⬇ Download the latest TrailCraft playtest (Windows)</strong></a>
 </p>
 
 Thank you for helping test TrailCraft!
